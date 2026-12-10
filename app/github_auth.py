@@ -2,6 +2,8 @@ import time
 import jwt
 import requests
 import os
+import hashlib
+import hmac
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -200,3 +202,19 @@ def get_github_user(access_token: str) -> dict:
         )
 
     return user
+
+
+def verify_github_signature(payload_body: bytes, signature_header: str | None, webhook_secret:str) -> bool:
+    if not signature_header:
+        return False
+
+    expected_signature = "sha256=" + hmac.new(
+        webhook_secret.encode("utf-8"),
+        payload_body,
+        hashlib.sha256
+    ).hexdigest()
+
+    return hmac.compare_digest(
+        expected_signature,
+        signature_header
+    )

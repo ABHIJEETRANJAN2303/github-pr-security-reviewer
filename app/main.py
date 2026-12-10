@@ -1,4 +1,3 @@
-
 import os
 import secrets
 from urllib.parse import urlencode
@@ -11,7 +10,8 @@ from starlette.middleware.sessions import SessionMiddleware
 from app.github_auth import (
     load_oauth_config,
     exchange_oauth_code,
-    get_github_user
+    get_github_user,
+    verify_github_signature
 )
 
 load_dotenv()
@@ -21,6 +21,10 @@ app = FastAPI(
     version="1.0.0"
 )
 
+
+# Temporary in-memory storage for webhook delivery IDs
+
+processed_deliveries = set()
 
 # Session configuration
 
@@ -197,4 +201,127 @@ def logout(request: Request):
 
     return {
         "message": "Logged out successfully!"
+    }
+
+
+# GitHub webhook endpoint
+
+@app.post("/webhooks/github")
+async def github_webhook(request: Request):
+
+    payload_body = await request.body()
+
+    signature = request.headers.get("X-Hub-Signature-256")
+
+    webhook_secret = os.getenv("GITHUB_WEBHOOK_SECRET")
+
+    if not webhook_secret:
+        raise HTTPException(
+            status_code=500,
+            detail="Webhook secret is not configured."
+        )
+
+    is_valid = verify_github_signature(
+        payload_body,
+        signature,
+        webhook_secret
+    )
+
+    if not is_valid:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid webhook signature."
+        )
+
+    try:
+        payload = await request.json()
+
+    except ValueError:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid JSON payload"
+        )
+
+    if not isinstance(payload, dict):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid webhook payload"
+        )
+
+    event_type = request.headers.get("X-GitHub-Event")
+
+    delivery_id = request.headers.get("X-GitHub-Delivery")
+
+    if not delivery_id:
+        raise HTTPException(
+            status_code=400,
+            detail="GitHub delivery id is missing"
+        )
+
+    if delivery_id in processed_deliveries:
+        return{
+            "message": "Duplicate delivery ignored",
+            "delivery_id":delivery_id
+        }
+
+    if event_type != "pull_request":
+        return{
+            "message": "Event ignored",
+            "event_type": event_type
+        }
+
+    action = payload.get("action")
+
+    allowed_actions = {
+        "opened",
+        "synchronize",
+        "reopened"
+    }
+
+    if action not in allowed_actions:
+        return{
+            "message":"Pull Request action ignored",
+            "action":action
+        }
+
+    repository = payload.get("repository")
+    pull_request = payload.get("pull_request")
+    installation = payload.get("installation")
+
+    if (
+        not isinstance(repository, dict)
+        or not isinstance(pull_request, dict)
+        or not isinstance(installation, dict)
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid Pull Request webhook payload"
+        )
+
+    repository_name = repository.get("full_name")
+    pr_number = payload.get("number")
+    pr_title = pull_request.get("title")
+    installation_id = installation.get("id")
+
+    if (
+        not isinstance(repository_name,str)
+        or not repository_name.strip()
+        or not isinstance(pr_number,int)
+        or isinstance(pr_number,bool)
+        or pr_number <= 0
+        or not isinstance(pr_title,str)
+        or not pr_title.strip()
+        or not isinstance(installation_id,int)
+        or isinstance(installation_id,bool)
+        or installation_id <=0
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid Pull Request webhook payload"
+        )
+
+    processed_deliveries.add(delivery_id)
+
+    return {
+        "message": "Webhook received successfully"
     }
