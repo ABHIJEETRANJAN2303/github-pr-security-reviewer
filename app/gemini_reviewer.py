@@ -19,7 +19,15 @@ MODEL_NAME = "gemini-3.8-flash"
 
 logger = logging.getLogger(__name__)
 
-client = genai.Client()
+_client = None
+
+def get_gemini_client():
+    global _client
+
+    if _client is None:
+        _client = genai.Client()
+
+    return _client
 
 
 class SecurityFinding(BaseModel):
@@ -91,7 +99,7 @@ def review_code(file_path: str, source_code: str) -> SecurityReviewResponse:
     })
 
     try:
-        response = client.models.generate_content(
+        response = get_gemini_client().models.generate_content(
             model=MODEL_NAME,
             contents=review_input,
             config=types.GenerateContentConfig(
