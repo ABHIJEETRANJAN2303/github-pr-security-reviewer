@@ -183,6 +183,197 @@ def get_pull_request_files(
     return all_files
 
 
+def create_pull_request_comment(
+    repository_name: str,
+    pr_number: int,
+    body: str,
+    installation_id: int,
+    installation_token: str | None = None
+) -> dict:
+
+    installation_token = get_api_token(
+        installation_id,
+        installation_token
+    )
+
+    if not isinstance(body, str) or not body.strip():
+        raise ValueError("Comment body cannot be empty")
+
+    url = (
+        f"https://api.github.com/repos/"
+        f"{repository_name}/issues/{pr_number}/comments"
+    )
+
+    headers = {
+        "Authorization": f"Bearer {installation_token}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28"
+    }
+
+    payload = {
+        "body": body
+    }
+
+    try:
+        response = requests.post(
+            url,
+            headers=headers,
+            json=payload,
+            timeout=15
+        )
+
+        response.raise_for_status()
+
+    except requests.RequestException as exc:
+        raise RuntimeError(
+            "Unable to create Pull Request comment on GitHub"
+        ) from exc
+
+    try:
+        comment = response.json()
+
+    except requests.exceptions.JSONDecodeError as exc:
+        raise RuntimeError(
+            "GitHub returned an invalid comment response"
+        ) from exc
+
+    if not isinstance(comment, dict):
+        raise RuntimeError(
+            "GitHub returned an invalid comment response"
+        )
+
+    return comment
+
+
+def get_pull_request_comments(
+    repository_name: str,
+    pr_number: int,
+    installation_id: int,
+    installation_token: str | None = None
+) -> list[dict]:
+
+    installation_token = get_api_token(
+        installation_id,
+        installation_token
+    )
+
+    url = (
+        f"https://api.github.com/repos/"
+        f"{repository_name}/issues/{pr_number}/comments"
+    )
+
+    headers = {
+        "Authorization": f"Bearer {installation_token}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28"
+    }
+
+    all_comments = []
+    page = 1
+
+    while True:
+        try:
+            response = requests.get(
+                url,
+                headers=headers,
+                params={
+                    "per_page": 100,
+                    "page": page
+                },
+                timeout=15
+            )
+
+            response.raise_for_status()
+
+        except requests.RequestException as exc:
+            raise RuntimeError(
+                "Unable to retrieve Pull Request comments"
+            ) from exc
+
+        try:
+            comments = response.json()
+
+        except requests.exceptions.JSONDecodeError as exc:
+            raise RuntimeError(
+                "GitHub returned an invalid comments response"
+            ) from exc
+
+        if (
+            not isinstance(comments, list)
+            or not all(isinstance(comment, dict) for comment in comments)
+        ):
+            raise RuntimeError(
+                "GitHub returned an invalid comments response"
+            )
+
+        all_comments.extend(comments)
+
+        if "next" not in response.links:
+            break
+
+        page += 1
+
+    return all_comments
+
+
+def update_pull_request_comment(
+    repository_name: str,
+    comment_id: int,
+    body: str,
+    installation_id: int,
+    installation_token: str | None = None
+) -> dict:
+
+    installation_token = get_api_token(
+        installation_id,
+        installation_token
+    )
+
+    if not isinstance(body, str) or not body.strip():
+        raise ValueError("Comment body cannot be empty")
+
+    url = (
+        f"https://api.github.com/repos/"
+        f"{repository_name}/issues/comments/{comment_id}"
+    )
+
+    headers = {
+        "Authorization": f"Bearer {installation_token}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28"
+    }
+
+    try:
+        response = requests.patch(
+            url,
+            headers=headers,
+            json={"body": body},
+            timeout=15
+        )
+
+        response.raise_for_status()
+
+    except requests.RequestException as exc:
+        raise RuntimeError(
+            "Unable to update Pull Request comment on GitHub"
+        ) from exc
+
+    try:
+        comment = response.json()
+
+    except requests.exceptions.JSONDecodeError as exc:
+        raise RuntimeError(
+            "GitHub returned an invalid updated comment response"
+        ) from exc
+
+    if not isinstance(comment, dict):
+        raise RuntimeError(
+            "GitHub returned an invalid updated comment response"
+        )
+
+    return comment
+
+
 def get_file_content(
     repository_name: str,
     file_path: str,
