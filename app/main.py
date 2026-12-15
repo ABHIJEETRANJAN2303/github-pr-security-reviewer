@@ -1,9 +1,10 @@
 import os
 import secrets
+import logging
 from urllib.parse import urlencode
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, BackgroundTasks
 from fastapi.responses import RedirectResponse
 from starlette.middleware.sessions import SessionMiddleware
 
@@ -16,15 +17,54 @@ from app.github_auth import (
 
 load_dotenv()
 
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
 app = FastAPI(
     title="AI Powered GitHub PR Security Reviewer",
     version="1.0.0"
 )
 
 
-# Temporary in-memory storage for webhook delivery IDs
-
 processed_deliveries = set()
+
+def process_pull_request_review(
+    delivery_id: str,
+    repository_name: str,
+    pr_number: int,
+    installation_id: int,
+    is_private: bool
+):
+    try:
+        from app.comment_publisher import review_and_publish_comment
+
+        result = review_and_publish_comment(
+            repository_name=repository_name,
+            pr_number=pr_number,
+            installation_id=installation_id,
+            is_private=is_private,
+            private_repo_consent=False
+        )
+
+        logger.info(
+            "Security review published successfully. "
+            "Delivery ID: %s, Repository: %s, PR: %s, Comment ID: %s",
+            delivery_id,
+            repository_name,
+            pr_number,
+            result["comment_id"]
+        )
+
+    except Exception:
+        processed_deliveries.discard(delivery_id)
+
+        logger.exception(
+            "Security review failed. "
+            "Delivery ID: %s, Repository: %s, PR: %s",
+            delivery_id,
+            repository_name,
+            pr_number
+        )
 
 # Session configuration
 
@@ -207,7 +247,7 @@ def logout(request: Request):
 # GitHub webhook endpoint
 
 @app.post("/webhooks/github")
-async def github_webhook(request: Request):
+async def github_webhook(request: Request, background_tasks: BackgroundTasks):
 
     payload_body = await request.body()
 
@@ -300,6 +340,7 @@ async def github_webhook(request: Request):
 
     repository_name = repository.get("full_name")
     pr_number = payload.get("number")
+    is_private = repository.get("private")
     pr_title = pull_request.get("title")
     installation_id = installation.get("id")
 
@@ -312,6 +353,7 @@ async def github_webhook(request: Request):
         or not isinstance(pr_title,str)
         or not pr_title.strip()
         or not isinstance(installation_id,int)
+        or not isinstance(is_private, bool)
         or isinstance(installation_id,bool)
         or installation_id <=0
     ):
@@ -322,6 +364,18 @@ async def github_webhook(request: Request):
 
     processed_deliveries.add(delivery_id)
 
+    background_tasks.add_task(
+        process_pull_request_review,
+        delivery_id,
+        repository_name,
+        pr_number,
+        installation_id,
+        is_private
+    )
+
     return {
-        "message": "Webhook received successfully"
+        "message": "Webhook accepted for security review",
+        "delivery_id": delivery_id,
+        "repository": repository_name,
+        "pull_request": pr_number
     }

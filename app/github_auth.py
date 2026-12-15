@@ -93,6 +93,17 @@ def load_github_config():
 
     return app_client_id, int(installation_id), private_key_path
 
+def load_github_app_id() -> int:
+
+    app_id = os.getenv("GITHUB_APP_ID")
+
+    if not app_id:
+        raise ValueError("GitHub App ID is missing from .env")
+
+    try:
+        return int(app_id)
+    except ValueError as exc:
+        raise ValueError("GitHub App ID must be an integer") from exc
 
 def load_oauth_config():
 
