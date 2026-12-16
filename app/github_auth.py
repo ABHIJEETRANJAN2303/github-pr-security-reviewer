@@ -8,8 +8,21 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+def load_private_key() -> str:
+    private_key = os.getenv("GITHUB_APP_PRIVATE_KEY")
 
-def generate_jwt(app_client_id: str, private_key_path: str) -> str:
+    if private_key:
+        return private_key.replace("\\n", "\n")
+
+    private_key_path = os.getenv("GITHUB_APP_PRIVATE_KEY_PATH")
+
+    if not private_key_path:
+        raise ValueError("GitHub App private key is not configured")
+
+    with open(private_key_path, "r") as key_file:
+        return key_file.read()
+
+def generate_jwt(app_client_id: str) -> str:
 
     now = int(time.time())
 
@@ -19,8 +32,7 @@ def generate_jwt(app_client_id: str, private_key_path: str) -> str:
         "iss": app_client_id
     }
 
-    with open(private_key_path, "r") as key_file:
-        private_key = key_file.read()
+    private_key = load_private_key()
 
     token = jwt.encode(
         payload,
@@ -37,7 +49,7 @@ def get_installation_token(
     installation_id: int
 ) -> str:
 
-    jwt_token = generate_jwt(app_client_id, private_key_path)
+    jwt_token = generate_jwt(app_client_id)
 
     url = (
         f"https://api.github.com/app/installations/"
@@ -86,12 +98,17 @@ def load_github_config():
 
     app_client_id = os.getenv("GITHUB_APP_CLIENT_ID")
     installation_id = os.getenv("GITHUB_APP_INSTALLATION_ID")
-    private_key_path = os.getenv("GITHUB_APP_PRIVATE_KEY_PATH")
 
-    if not app_client_id or not installation_id or not private_key_path:
-        raise ValueError("Missing GitHub App configuration in .env")
+    if not app_client_id or not installation_id:
+        raise ValueError("Missing GitHub App configuration")
 
-    return app_client_id, int(installation_id), private_key_path
+    if not (
+        os.getenv("GITHUB_APP_PRIVATE_KEY")
+        or os.getenv("GITHUB_APP_PRIVATE_KEY_PATH")
+    ):
+        raise ValueError("GitHub App private key is not configured")
+
+    return app_client_id, int(installation_id), None
 
 def load_github_app_id() -> int:
 
@@ -132,7 +149,10 @@ def exchange_oauth_code(
         "client_id": client_id,
         "client_secret": client_secret,
         "code": code,
-        "redirect_uri": "http://localhost:8000/auth/callback"
+        "redirect_uri": os.getenv(
+            "GITHUB_OAUTH_REDIRECT_URI",
+            "http://localhost:8000/auth/callback"
+        )
     }
 
     try:

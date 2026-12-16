@@ -1,0 +1,26 @@
+.env
+.env.*
+!.env.example
+
+.git/
+.github/
+
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+.sf/
+.DS_Store
+
+benchmarks/
+tests/
+check_*.py
+
+# Private keys and credentials
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/

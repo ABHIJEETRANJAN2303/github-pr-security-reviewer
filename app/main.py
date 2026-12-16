@@ -110,7 +110,7 @@ app.add_middleware(
     session_cookie="pr_reviewer_session",
     max_age=3600,
     same_site="lax",
-    https_only=False,  # Change to True in production
+    https_only=os.getenv("ENVIRONMENT", "development").lower() == "production",
     path="/",
     domain=None
 )
@@ -155,7 +155,10 @@ def github_login(request: Request):
 
     params = {
         "client_id": client_id,
-        "redirect_uri": "http://localhost:8000/auth/callback",
+        "redirect_uri": os.getenv(
+            "GITHUB_OAUTH_REDIRECT_URI",
+            "http://localhost:8000/auth/callback"
+        ),
         "scope": "read:user user:email",
         "state": state
     }
