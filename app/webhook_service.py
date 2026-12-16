@@ -9,6 +9,7 @@ from app.models import (
     WebhookDelivery,
     Scan,
     ScanJob,
+    User,
 )
 
 
@@ -91,6 +92,162 @@ def enqueue_pull_request_scan(
             db.add(job)
 
             delivery.status = "queued"
+
+        return True
+
+    except IntegrityError:
+        return False
+
+def record_installation(
+    delivery_id: str,
+    event_type: str,
+    installation_id: int,
+    account_login: str,
+    account_type: str,
+    installed_by_github_id: int,
+) -> bool:
+    try:
+        with SessionLocal.begin() as db:
+            delivery = WebhookDelivery(
+                delivery_id=delivery_id,
+                event_type=event_type,
+                status="received",
+            )
+            db.add(delivery)
+            db.flush()
+
+            user = db.scalar(
+                select(User).where(
+                    User.github_id == installed_by_github_id
+                )
+            )
+
+            installation = db.scalar(
+                select(Installation).where(
+                    Installation.github_installation_id
+                    == installation_id
+                )
+            )
+
+            if installation is None:
+                installation = Installation(
+                    github_installation_id=installation_id,
+                    account_login=account_login,
+                    account_type=account_type,
+                    installed_by_github_id=installed_by_github_id,
+                    user_id=user.id if user else None,
+                )
+                db.add(installation)
+            else:
+                installation.account_login = account_login
+                installation.account_type = account_type
+                installation.installed_by_github_id = installed_by_github_id
+
+                if user is not None:
+                    installation.user_id = user.id
+
+            delivery.status = "processed"
+
+        return True
+
+    except IntegrityError:
+        return False
+
+
+
+def sync_installation_repositories(
+    delivery_id: str,
+    installation_id: int,
+    added_repositories: list[dict],
+    removed_repositories: list[dict],
+    account_login: str,
+    account_type: str,
+    sender_id: int,
+    sender_login: str,
+) -> bool:
+    try:
+        with SessionLocal.begin() as db:
+            installation = db.scalar(
+                select(Installation).where(
+                    Installation.github_installation_id
+                    == installation_id
+                )
+            )
+
+            # Bootstrap an installation when its created event was missed.
+            if installation is None:
+                is_personal_owner = (
+                    account_type == "User"
+                    and sender_login.casefold() == account_login.casefold()
+                )
+
+                installed_by_github_id = (
+                    sender_id if is_personal_owner else None
+                )
+
+                user = None
+                if installed_by_github_id is not None:
+                    user = db.scalar(
+                        select(User).where(
+                            User.github_id == installed_by_github_id
+                        )
+                    )
+
+                installation = Installation(
+                    github_installation_id=installation_id,
+                    account_login=account_login,
+                    account_type=account_type,
+                    installed_by_github_id=installed_by_github_id,
+                    user_id=user.id if user else None,
+                )
+                db.add(installation)
+                db.flush()
+
+            # Record delivery for idempotency.
+            delivery = WebhookDelivery(
+                delivery_id=delivery_id,
+                event_type="installation_repositories",
+                status="received",
+            )
+            db.add(delivery)
+            db.flush()
+
+            # Add or reactivate repositories.
+            for repo_data in added_repositories:
+                repo = db.scalar(
+                    select(Repository).where(
+                        Repository.installation_id == installation.id,
+                        Repository.github_repo_id == repo_data["id"],
+                    )
+                )
+
+                if repo is None:
+                    repo = Repository(
+                        installation_id=installation.id,
+                        github_repo_id=repo_data["id"],
+                        full_name=repo_data["full_name"],
+                        is_private=repo_data["private"],
+                        is_active=True,
+                    )
+                    db.add(repo)
+                else:
+                    repo.full_name = repo_data["full_name"]
+                    repo.is_private = repo_data["private"]
+                    repo.is_active = True
+
+            # Deactivate removed repositories without deleting history.
+            for repo_data in removed_repositories:
+                repo = db.scalar(
+                    select(Repository).where(
+                        Repository.installation_id == installation.id,
+                        Repository.github_repo_id == repo_data["id"],
+                    )
+                )
+
+                if repo is not None:
+                    repo.is_active = False
+
+            delivery.status = "processed"
 
         return True
 

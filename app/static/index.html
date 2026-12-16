@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1020">
+    <title>PR Security Reviewer</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <div class="app-layout">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">S</div>
+                <div>
+                    <h2>SecurePR</h2>
+                    <span>AI Security Reviewer</span>
+                </div>
+            </div>
+
+            <nav class="navigation">
+                <p class="nav-label">WORKSPACE</p>
+
+                <a href="#overview" class="nav-link active">
+                    <span>▦</span> Overview
+                </a>
+
+                <a href="#repositories" class="nav-link">
+                    <span>⌘</span> Repositories
+                </a>
+
+                <a href="#scans" class="nav-link">
+                    <span>◷</span> Scan History
+                </a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="system-status">
+                    <span class="status-dot"></span>
+                    <span>Review system</span>
+                    <strong>Active</strong>
+                </div>
+
+                <button id="logout-btn" class="logout-button">
+                    Sign out
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- Header -->
+            <header class="topbar">
+                <div>
+                    <p class="breadcrumb">Workspace / Overview</p>
+                    <h1>Security Dashboard</h1>
+                    <p class="page-description">
+                        Monitor your repositories and pull request security.
+                    </p>
+                </div>
+
+                <div class="user-profile">
+                    <img id="user-avatar" src="" alt="GitHub profile" hidden>
+                    <div>
+                        <strong id="user-name">Loading...</strong>
+                        <span id="user-login"></span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Loading and Error States -->
+            <div id="loading-state" class="state-message">
+                Loading your security dashboard...
+            </div>
+
+            <div id="error-state" class="state-message error" hidden>
+                <p id="error-message"></p>
+                <button id="retry-btn">Retry</button>
+            </div>
+
+            <!-- Dashboard Content -->
+            <div id="dashboard-content" hidden>
+
+                <!-- Overview -->
+                <section id="overview" class="section">
+                    <div class="section-heading">
+                        <div>
+                            <h2>Overview</h2>
+                            <p>Your security activity at a glance.</p>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+
+                        <article class="stat-card">
+                            <div class="stat-label">Active Repositories</div>
+                            <div class="stat-value" id="repo-count">—</div>
+                            <div class="stat-description">
+                                Connected repositories
+                            </div>
+                        </article>
+
+                        <article class="stat-card">
+                            <div class="stat-label">Total Scans</div>
+                            <div class="stat-value" id="scan-count">—</div>
+                            <div class="stat-description">
+                                Pull request scans
+                            </div>
+                        </article>
+
+                        <article class="stat-card">
+                            <div class="stat-label">Security Findings</div>
+                            <div class="stat-value" id="finding-count">—</div>
+                            <div class="stat-description">
+                                Detected issues
+                            </div>
+                        </article>
+
+                        <article class="stat-card">
+                            <div class="stat-label">Critical Findings</div>
+                            <div class="stat-value" id="critical-count">—</div>
+                            <div class="stat-description">
+                                Require attention
+                            </div>
+                        </article>
+
+                    </div>
+                </section>
+
+                <!-- Severity Breakdown -->
+                <section class="section">
+                    <div class="section-heading">
+                        <div>
+                            <h2>Findings by Severity</h2>
+                            <p>Distribution of detected security issues.</p>
+                        </div>
+                    </div>
+
+                    <div id="severity-breakdown" class="severity-grid">
+                        <p class="empty-message">No findings available.</p>
+                    </div>
+                </section>
+
+                <!-- Repositories -->
+                <section id="repositories" class="section">
+                    <div class="section-heading">
+                        <div>
+                            <h2>Repositories</h2>
+                            <p>Your connected GitHub repositories.</p>
+                        </div>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Repository</th>
+                                    <th>Visibility</th>
+                                    <th>Scans</th>
+                                    <th>Latest Scan</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="repositories-table">
+                                <tr>
+                                    <td colspan="5">
+                                        Loading repositories...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Scan History -->
+                <section id="scans" class="section">
+                    <div class="section-heading">
+                        <div>
+                            <h2>Scan History</h2>
+                            <p>Recent pull request security reviews.</p>
+                        </div>
+                    </div>
+
+                    <div id="scan-history" class="scan-history">
+                        <p class="empty-message">
+                            Select a repository to view its scan history.
+                        </p>
+                    </div>
+                </section>
+
+                <!-- Findings -->
+                <section id="findings" class="section" hidden>
+                    <div class="section-heading">
+                        <div>
+                            <h2>Security Findings</h2>
+                            <p id="findings-subtitle">
+                                Detailed findings from the selected scan.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div id="findings-list" class="findings-list"></div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="/static/app.js" defer></script>
+</body>
+
+</html>
