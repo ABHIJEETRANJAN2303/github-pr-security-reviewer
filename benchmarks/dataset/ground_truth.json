@@ -1,0 +1,602 @@
+[
+  {
+    "file": "vulnerable/sql_injection_01.py",
+    "label": "vulnerable",
+    "category": "SQL_INJECTION",
+    "line": 6
+  },
+  {
+    "file": "vulnerable/sql_injection_02.py",
+    "label": "vulnerable",
+    "category": "SQL_INJECTION",
+    "line": 2
+  },
+  {
+    "file": "vulnerable/sql_injection_03.py",
+    "label": "vulnerable",
+    "category": "SQL_INJECTION",
+    "line": 2
+  },
+  {
+    "file": "vulnerable/sql_injection_04.py",
+    "label": "vulnerable",
+    "category": "SQL_INJECTION",
+    "line": 2
+  },
+  {
+    "file": "vulnerable/sql_injection_05.py",
+    "label": "vulnerable",
+    "category": "SQL_INJECTION",
+    "line": 2
+  },
+  {
+    "file": "vulnerable/sql_injection_06.py",
+    "label": "vulnerable",
+    "category": "SQL_INJECTION",
+    "line": 2
+  },
+  {
+    "file": "vulnerable/sql_injection_07.py",
+    "label": "vulnerable",
+    "category": "SQL_INJECTION",
+    "line": 2
+  },
+  {
+    "file": "vulnerable/sql_injection_08.py",
+    "label": "vulnerable",
+    "category": "SQL_INJECTION",
+    "line": 2
+  },
+  {
+    "file": "vulnerable/sql_injection_09.py",
+    "label": "vulnerable",
+    "category": "SQL_INJECTION",
+    "line": 2
+  },
+  {
+    "file": "vulnerable/sql_injection_10.py",
+    "label": "vulnerable",
+    "category": "SQL_INJECTION",
+    "line": 2
+  },
+  {
+    "file": "safe/sql_injection_01.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/sql_injection_02.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/sql_injection_03.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/sql_injection_04.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/sql_injection_05.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/sql_injection_06.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/sql_injection_07.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "vulnerable/xss_01.py",
+    "label": "vulnerable",
+    "category": "XSS",
+    "line": 9
+  },
+  {
+    "file": "vulnerable/xss_02.py",
+    "label": "vulnerable",
+    "category": "XSS",
+    "line": 6
+  },
+  {
+    "file": "vulnerable/xss_03.py",
+    "label": "vulnerable",
+    "category": "XSS",
+    "line": 6
+  },
+  {
+    "file": "vulnerable/xss_04.py",
+    "label": "vulnerable",
+    "category": "XSS",
+    "line": 6
+  },
+  {
+    "file": "vulnerable/xss_05.py",
+    "label": "vulnerable",
+    "category": "XSS",
+    "line": 6
+  },
+  {
+    "file": "vulnerable/xss_06.py",
+    "label": "vulnerable",
+    "category": "XSS",
+    "line": 6
+  },
+  {
+    "file": "vulnerable/xss_07.py",
+    "label": "vulnerable",
+    "category": "XSS",
+    "line": 6
+  },
+  {
+    "file": "vulnerable/xss_08.py",
+    "label": "vulnerable",
+    "category": "XSS",
+    "line": 6
+  },
+  {
+    "file": "vulnerable/xss_09.py",
+    "label": "vulnerable",
+    "category": "XSS",
+    "line": 6
+  },
+  {
+    "file": "vulnerable/xss_10.py",
+    "label": "vulnerable",
+    "category": "XSS",
+    "line": 6
+  },
+  {
+    "file": "safe/xss_01.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/xss_02.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/xss_03.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/xss_04.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/xss_05.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/xss_06.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/xss_07.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "vulnerable/command_injection_01.py",
+    "label": "vulnerable",
+    "category": "COMMAND_INJECTION",
+    "line": 5
+  },
+  {
+    "file": "vulnerable/command_injection_02.py",
+    "label": "vulnerable",
+    "category": "COMMAND_INJECTION",
+    "line": 4
+  },
+  {
+    "file": "vulnerable/command_injection_03.py",
+    "label": "vulnerable",
+    "category": "COMMAND_INJECTION",
+    "line": 4
+  },
+  {
+    "file": "vulnerable/command_injection_04.py",
+    "label": "vulnerable",
+    "category": "COMMAND_INJECTION",
+    "line": 4
+  },
+  {
+    "file": "vulnerable/command_injection_05.py",
+    "label": "vulnerable",
+    "category": "COMMAND_INJECTION",
+    "line": 5
+  },
+  {
+    "file": "vulnerable/command_injection_06.py",
+    "label": "vulnerable",
+    "category": "COMMAND_INJECTION",
+    "line": 4
+  },
+  {
+    "file": "vulnerable/command_injection_07.py",
+    "label": "vulnerable",
+    "category": "COMMAND_INJECTION",
+    "line": 5
+  },
+  {
+    "file": "vulnerable/command_injection_08.py",
+    "label": "vulnerable",
+    "category": "COMMAND_INJECTION",
+    "line": 4
+  },
+  {
+    "file": "vulnerable/command_injection_09.py",
+    "label": "vulnerable",
+    "category": "COMMAND_INJECTION",
+    "line": 4
+  },
+  {
+    "file": "vulnerable/command_injection_10.py",
+    "label": "vulnerable",
+    "category": "COMMAND_INJECTION",
+    "line": 4
+  },
+  {
+    "file": "safe/command_injection_01.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/command_injection_02.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/command_injection_03.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/command_injection_04.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/command_injection_05.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/command_injection_06.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/command_injection_07.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "vulnerable/hardcoded_secret_01.py",
+    "label": "vulnerable",
+    "category": "HARDCODED_SECRET",
+    "line": 1
+  },
+  {
+    "file": "vulnerable/hardcoded_secret_02.py",
+    "label": "vulnerable",
+    "category": "HARDCODED_SECRET",
+    "line": 1
+  },
+  {
+    "file": "vulnerable/hardcoded_secret_03.py",
+    "label": "vulnerable",
+    "category": "HARDCODED_SECRET",
+    "line": 1
+  },
+  {
+    "file": "vulnerable/hardcoded_secret_04.py",
+    "label": "vulnerable",
+    "category": "HARDCODED_SECRET",
+    "line": 1
+  },
+  {
+    "file": "vulnerable/hardcoded_secret_05.py",
+    "label": "vulnerable",
+    "category": "HARDCODED_SECRET",
+    "line": 1
+  },
+  {
+    "file": "vulnerable/hardcoded_secret_06.py",
+    "label": "vulnerable",
+    "category": "HARDCODED_SECRET",
+    "line": 1
+  },
+  {
+    "file": "vulnerable/hardcoded_secret_07.py",
+    "label": "vulnerable",
+    "category": "HARDCODED_SECRET",
+    "line": 1
+  },
+  {
+    "file": "vulnerable/hardcoded_secret_08.py",
+    "label": "vulnerable",
+    "category": "HARDCODED_SECRET",
+    "line": 1
+  },
+  {
+    "file": "vulnerable/hardcoded_secret_09.py",
+    "label": "vulnerable",
+    "category": "HARDCODED_SECRET",
+    "line": 1
+  },
+  {
+    "file": "vulnerable/hardcoded_secret_10.py",
+    "label": "vulnerable",
+    "category": "HARDCODED_SECRET",
+    "line": 1
+  },
+  {
+    "file": "safe/hardcoded_secret_01.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/hardcoded_secret_02.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/hardcoded_secret_03.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/hardcoded_secret_04.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/hardcoded_secret_05.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/hardcoded_secret_06.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/hardcoded_secret_07.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "vulnerable/path_traversal_01.py",
+    "label": "vulnerable",
+    "category": "PATH_TRAVERSAL",
+    "line": 2
+  },
+  {
+    "file": "vulnerable/path_traversal_02.py",
+    "label": "vulnerable",
+    "category": "PATH_TRAVERSAL",
+    "line": 5
+  },
+  {
+    "file": "vulnerable/path_traversal_03.py",
+    "label": "vulnerable",
+    "category": "PATH_TRAVERSAL",
+    "line": 2
+  },
+  {
+    "file": "vulnerable/path_traversal_04.py",
+    "label": "vulnerable",
+    "category": "PATH_TRAVERSAL",
+    "line": 5
+  },
+  {
+    "file": "vulnerable/path_traversal_05.py",
+    "label": "vulnerable",
+    "category": "PATH_TRAVERSAL",
+    "line": 3
+  },
+  {
+    "file": "vulnerable/path_traversal_06.py",
+    "label": "vulnerable",
+    "category": "PATH_TRAVERSAL",
+    "line": 3
+  },
+  {
+    "file": "vulnerable/path_traversal_07.py",
+    "label": "vulnerable",
+    "category": "PATH_TRAVERSAL",
+    "line": 5
+  },
+  {
+    "file": "vulnerable/path_traversal_08.py",
+    "label": "vulnerable",
+    "category": "PATH_TRAVERSAL",
+    "line": 3
+  },
+  {
+    "file": "vulnerable/path_traversal_09.py",
+    "label": "vulnerable",
+    "category": "PATH_TRAVERSAL",
+    "line": 3
+  },
+  {
+    "file": "vulnerable/path_traversal_10.py",
+    "label": "vulnerable",
+    "category": "PATH_TRAVERSAL",
+    "line": 5
+  },
+  {
+    "file": "safe/path_traversal_01.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/path_traversal_02.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/path_traversal_03.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/path_traversal_04.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/path_traversal_05.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/path_traversal_06.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "vulnerable/insecure_deserialization_01.py",
+    "label": "vulnerable",
+    "category": "INSECURE_DESERIALIZATION",
+    "line": 4
+  },
+  {
+    "file": "vulnerable/insecure_deserialization_02.py",
+    "label": "vulnerable",
+    "category": "INSECURE_DESERIALIZATION",
+    "line": 4
+  },
+  {
+    "file": "vulnerable/insecure_deserialization_03.py",
+    "label": "vulnerable",
+    "category": "INSECURE_DESERIALIZATION",
+    "line": 4
+  },
+  {
+    "file": "vulnerable/insecure_deserialization_04.py",
+    "label": "vulnerable",
+    "category": "INSECURE_DESERIALIZATION",
+    "line": 4
+  },
+  {
+    "file": "vulnerable/insecure_deserialization_05.py",
+    "label": "vulnerable",
+    "category": "INSECURE_DESERIALIZATION",
+    "line": 4
+  },
+  {
+    "file": "vulnerable/insecure_deserialization_06.py",
+    "label": "vulnerable",
+    "category": "INSECURE_DESERIALIZATION",
+    "line": 4
+  },
+  {
+    "file": "vulnerable/insecure_deserialization_07.py",
+    "label": "vulnerable",
+    "category": "INSECURE_DESERIALIZATION",
+    "line": 4
+  },
+  {
+    "file": "vulnerable/insecure_deserialization_08.py",
+    "label": "vulnerable",
+    "category": "INSECURE_DESERIALIZATION",
+    "line": 4
+  },
+  {
+    "file": "vulnerable/insecure_deserialization_09.py",
+    "label": "vulnerable",
+    "category": "INSECURE_DESERIALIZATION",
+    "line": 4
+  },
+  {
+    "file": "vulnerable/insecure_deserialization_10.py",
+    "label": "vulnerable",
+    "category": "INSECURE_DESERIALIZATION",
+    "line": 4
+  },
+  {
+    "file": "safe/insecure_deserialization_01.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/insecure_deserialization_02.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/insecure_deserialization_03.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/insecure_deserialization_04.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/insecure_deserialization_05.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  },
+  {
+    "file": "safe/insecure_deserialization_06.py",
+    "label": "safe",
+    "category": null,
+    "line": null
+  }
+]

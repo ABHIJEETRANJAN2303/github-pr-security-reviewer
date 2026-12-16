@@ -1,17 +1,37 @@
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
+
 def get_vulnerability_category(title: str) -> str:
 
     normalized_title = title.lower().replace("-", " ").replace("_", " ")
 
     categories = {
-        "SQL_INJECTION": ["sql injection", "sqli"],
-        "XSS": ["cross site scripting", "xss"],
-        "COMMAND_INJECTION": ["command injection"],
-        "HARDCODED_SECRET": ["hardcoded secret", "hardcoded credential"],
-        "PATH_TRAVERSAL": ["path traversal"],
-        "INSECURE_DESERIALIZATION": ["insecure deserialization", "unsafe deserialization"],
+        "SQL_INJECTION": [
+            "sql injection",
+            "sqli",
+        ],
+        "XSS": [
+            "cross site scripting",
+            "xss",
+        ],
+        "COMMAND_INJECTION": [
+            "command injection",
+            "subprocess shell true",
+        ],
+        "HARDCODED_SECRET": [
+            "hardcoded secret",
+            "hardcoded credential",
+        ],
+        "PATH_TRAVERSAL": [
+            "path traversal",
+        ],
+        "INSECURE_DESERIALIZATION": [
+            "insecure deserialization",
+            "unsafe deserialization",
+            "deserialization pickle",
+            "avoid pickle",
+        ],
     }
 
     for category, keywords in categories.items():
@@ -19,6 +39,7 @@ def get_vulnerability_category(title: str) -> str:
             return category
 
     return " ".join(normalized_title.split())
+
 
 class SecurityFinding(BaseModel):
 
