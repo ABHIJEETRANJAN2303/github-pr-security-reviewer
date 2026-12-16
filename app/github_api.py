@@ -567,8 +567,7 @@ def get_analyzable_file_contents(
                 installation_token
             )
 
-        except FileNotSuitableError as exc:
-            print(f"Skipping {filename}: {exc}")
+        except FileNotSuitableError:
             continue
 
         analyzable_files.append({
