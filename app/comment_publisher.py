@@ -15,7 +15,8 @@ def review_and_publish_comment(
     pr_number: int,
     installation_id: int,
     is_private: bool = False,
-    private_repo_consent: bool = False
+    private_repo_consent: bool = False,
+    expected_commit_sha: str | None = None
 ) -> dict:
 
     installation_token = create_installation_access_token(
@@ -28,7 +29,8 @@ def review_and_publish_comment(
         installation_id=installation_id,
         is_private=is_private,
         private_repo_consent=private_repo_consent,
-        installation_token=installation_token
+        installation_token=installation_token,
+        expected_commit_sha=expected_commit_sha
     )
 
     commit_sha = review_result.get("commit_sha")
