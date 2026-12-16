@@ -1,10 +1,16 @@
 import os
 import secrets
 import logging
+import threading
+from contextlib import asynccontextmanager
+
+from app.job_queue import recover_abandoned_jobs
+from app.worker import process_next_job
 from urllib.parse import urlencode
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Request, BackgroundTasks
+from fastapi import FastAPI, HTTPException, Request
+from app.webhook_service import enqueue_pull_request_scan
 from fastapi.responses import RedirectResponse
 from starlette.middleware.sessions import SessionMiddleware
 
@@ -20,51 +26,63 @@ load_dotenv()
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+worker_stop_event = threading.Event()
+
+
+def run_worker_loop():
+    logger.info("Scan worker started.")
+
+    try:
+        recovered = recover_abandoned_jobs()
+        logger.info("Recovered %s abandoned jobs.", recovered)
+
+    except Exception:
+        logger.exception("Worker startup recovery failed.")
+        return
+
+    while not worker_stop_event.is_set():
+
+        try:
+            processed = process_next_job()
+
+            if processed:
+                logger.info("Scan job processed.")
+            else:
+                worker_stop_event.wait(5)
+
+        except Exception:
+            logger.exception("Unexpected worker loop error.")
+            worker_stop_event.wait(5)
+
+    logger.info("Scan worker stopped.")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+
+    worker_stop_event.clear()
+
+    worker_thread = threading.Thread(
+        target=run_worker_loop,
+        name="scan-worker",
+        daemon=True,
+    )
+
+    worker_thread.start()
+
+    yield
+
+    worker_stop_event.set()
+    worker_thread.join(timeout=10)
+
+
 app = FastAPI(
     title="AI Powered GitHub PR Security Reviewer",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan,
 )
 
 
-processed_deliveries = set()
-
-def process_pull_request_review(
-    delivery_id: str,
-    repository_name: str,
-    pr_number: int,
-    installation_id: int,
-    is_private: bool
-):
-    try:
-        from app.comment_publisher import review_and_publish_comment
-
-        result = review_and_publish_comment(
-            repository_name=repository_name,
-            pr_number=pr_number,
-            installation_id=installation_id,
-            is_private=is_private,
-            private_repo_consent=False
-        )
-
-        logger.info(
-            "Security review published successfully. "
-            "Delivery ID: %s, Repository: %s, PR: %s, Comment ID: %s",
-            delivery_id,
-            repository_name,
-            pr_number,
-            result["comment_id"]
-        )
-
-    except Exception:
-        processed_deliveries.discard(delivery_id)
-
-        logger.exception(
-            "Security review failed. "
-            "Delivery ID: %s, Repository: %s, PR: %s",
-            delivery_id,
-            repository_name,
-            pr_number
-        )
 
 # Session configuration
 
@@ -247,7 +265,7 @@ def logout(request: Request):
 # GitHub webhook endpoint
 
 @app.post("/webhooks/github")
-async def github_webhook(request: Request, background_tasks: BackgroundTasks):
+async def github_webhook(request: Request):
 
     payload_body = await request.body()
 
@@ -298,12 +316,6 @@ async def github_webhook(request: Request, background_tasks: BackgroundTasks):
             detail="GitHub delivery id is missing"
         )
 
-    if delivery_id in processed_deliveries:
-        return{
-            "message": "Duplicate delivery ignored",
-            "delivery_id":delivery_id
-        }
-
     if event_type != "pull_request":
         return{
             "message": "Event ignored",
@@ -343,6 +355,13 @@ async def github_webhook(request: Request, background_tasks: BackgroundTasks):
     is_private = repository.get("private")
     pr_title = pull_request.get("title")
     installation_id = installation.get("id")
+    github_repo_id = repository.get("id")
+    owner = repository.get("owner")
+    head = pull_request.get("head")
+
+    account_login = owner.get("login") if isinstance(owner, dict) else None
+    account_type = owner.get("type") if isinstance(owner, dict) else None
+    commit_sha = head.get("sha") if isinstance(head, dict) else None
 
     if (
         not isinstance(repository_name,str)
@@ -356,22 +375,50 @@ async def github_webhook(request: Request, background_tasks: BackgroundTasks):
         or not isinstance(is_private, bool)
         or isinstance(installation_id,bool)
         or installation_id <=0
+        or not isinstance(github_repo_id, int)
+        or isinstance(github_repo_id, bool)
+        or github_repo_id <= 0
+        or not isinstance(account_login, str)
+        or not account_login.strip()
+        or account_type not in {"User", "Organization"}
+        or not isinstance(commit_sha, str)
+        or len(commit_sha) != 40
+        or any(char not in "0123456789abcdefABCDEF" for char in commit_sha)
     ):
         raise HTTPException(
             status_code=400,
             detail="Invalid Pull Request webhook payload"
         )
 
-    processed_deliveries.add(delivery_id)
+    try:
+        queued = enqueue_pull_request_scan(
+            delivery_id=delivery_id,
+            event_type=event_type,
+            installation_id=installation_id,
+            account_login=account_login,
+            account_type=account_type,
+            github_repo_id=github_repo_id,
+            repository_name=repository_name,
+            is_private=is_private,
+            pr_number=pr_number,
+            commit_sha=commit_sha,
+        )
 
-    background_tasks.add_task(
-        process_pull_request_review,
-        delivery_id,
-        repository_name,
-        pr_number,
-        installation_id,
-        is_private
-    )
+    except Exception:
+        logger.exception(
+            "Failed to persist webhook delivery: %s",
+            delivery_id,
+        )
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to persist webhook delivery",
+        )
+
+    if not queued:
+        return {
+            "message": "Duplicate delivery ignored",
+            "delivery_id": delivery_id,
+        }
 
     return {
         "message": "Webhook accepted for security review",

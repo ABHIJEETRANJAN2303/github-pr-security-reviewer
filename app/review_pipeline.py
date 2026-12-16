@@ -26,12 +26,15 @@ from app.finding_models import (
 
 GEMINI_MAX_FILE_BYTES = 50 * 1024
 
+class StalePullRequestError(Exception):
+    pass
 
 def retrieve_pr_files(
     repository_name: str,
     pr_number: int,
     installation_id: int,
-    installation_token: str | None = None
+    installation_token: str | None = None,
+    expected_commit_sha: str | None = None
 ) -> dict:
 
     if installation_token is None:
@@ -55,6 +58,11 @@ def retrieve_pr_files(
 
     if not isinstance(commit_sha, str) or not commit_sha.strip():
         raise RuntimeError("Pull Request has an invalid head commit SHA")
+
+    if expected_commit_sha is not None and commit_sha != expected_commit_sha:
+        raise StalePullRequestError(
+            "Pull Request head has changed since this scan was queued"
+        )
 
     changed_files = get_pull_request_files(
         repository_name,
@@ -250,14 +258,16 @@ def run_review(
     installation_id: int,
     is_private: bool = False,
     private_repo_consent: bool = False,
-    installation_token: str | None = None
+    installation_token: str | None = None,
+    expected_commit_sha: str | None = None
 ) -> dict:
 
     pr_data = retrieve_pr_files(
         repository_name,
         pr_number,
         installation_id,
-        installation_token
+        installation_token,
+        expected_commit_sha
     )
 
     files = pr_data["files"]
