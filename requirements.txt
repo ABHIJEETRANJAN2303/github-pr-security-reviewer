@@ -6,7 +6,8 @@ python-dotenv==1.2.4
 google-genai==2.34.0
 PyJWT==2.15.1
 requests==2.34.2
-
 SQLAlchemy>=2.0,<3.0
 psycopg[binary]>=3.2,<4.0
 alembic>=1.14,<2.0
+semgrep==1.189.0
+itsdangerous==2.2.0
