@@ -167,7 +167,11 @@ function renderRepositories() {
 
     if (repositories.length === 0) {
         const row = createElement("tr");
-        const cell = createElement("td", "", "No active repositories found.");
+        const cell = createElement(
+            "td",
+            "",
+            "No repositories connected yet. Install the GitHub App and select the repositories you want SecurePR to monitor."
+        );
         cell.colSpan = 5;
         row.appendChild(cell);
         tbody.appendChild(row);
