@@ -133,6 +133,13 @@ def home():
     return FileResponse(STATIC_DIR / "index.html")
 
 
+@app.get("/logged-out")
+def logged_out():
+    response = FileResponse(STATIC_DIR / "logged-out.html")
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 # Start GitHub OAuth login
 
 @app.get("/auth/login")
