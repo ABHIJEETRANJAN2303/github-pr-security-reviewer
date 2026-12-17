@@ -234,3 +234,75 @@ def test_invalid_installation_sender_is_rejected(monkeypatch):
     )
 
     assert response.status_code == 400
+
+def test_installation_deleted_is_processed(monkeypatch):
+    secret = "test-webhook-secret"
+    recorded = {}
+
+    def fake_deactivate_installation(**kwargs):
+        recorded.update(kwargs)
+        return True
+
+    monkeypatch.setenv("GITHUB_WEBHOOK_SECRET", secret)
+
+    monkeypatch.setattr(
+        "app.main.deactivate_installation",
+        fake_deactivate_installation,
+    )
+
+    payload = {
+        "action": "deleted",
+        "installation": {
+            "id": 12345,
+        },
+    }
+
+    body = json.dumps(payload).encode()
+
+    response = client.post(
+        "/webhooks/github",
+        content=body,
+        headers={
+            "X-Hub-Signature-256": create_signature(body, secret),
+            "X-GitHub-Event": "installation",
+            "X-GitHub-Delivery": "installation-delete-001",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["message"] == "Installation deactivated"
+    assert recorded["installation_id"] == 12345
+    assert recorded["delivery_id"] == "installation-delete-001"
+
+def test_duplicate_installation_deleted_is_ignored(monkeypatch):
+    secret = "test-webhook-secret"
+
+    monkeypatch.setenv("GITHUB_WEBHOOK_SECRET", secret)
+    monkeypatch.setattr(
+        "app.main.deactivate_installation",
+        lambda **kwargs: False,
+    )
+
+    payload = {
+        "action": "deleted",
+        "installation": {
+            "id": 12345,
+        },
+    }
+
+    body = json.dumps(payload).encode()
+
+    response = client.post(
+        "/webhooks/github",
+        content=body,
+        headers={
+            "X-Hub-Signature-256": create_signature(body, secret),
+            "X-GitHub-Event": "installation",
+            "X-GitHub-Delivery": "installation-delete-002",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["message"] == (
+        "Duplicate delivery or installation not found"
+    )
