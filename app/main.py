@@ -23,7 +23,7 @@ from fastapi.responses import FileResponse, RedirectResponse
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request, Depends
-from app.webhook_service import enqueue_pull_request_scan, record_installation, sync_installation_repositories
+from app.webhook_service import enqueue_pull_request_scan, record_installation, sync_installation_repositories,deactivate_installation
 
 from starlette.middleware.sessions import SessionMiddleware
 
@@ -746,6 +746,52 @@ async def github_webhook(request: Request):
 
     if event_type == "installation":
         action = payload.get("action")
+
+        if action == "deleted":
+            installation_data = payload.get("installation")
+
+            if not isinstance(installation_data, dict):
+                raise HTTPException(
+                    status_code=400,
+                    detail="Invalid installation payload",
+                )
+
+            installation_id = installation_data.get("id")
+
+            if (
+                not isinstance(installation_id, int)
+                or isinstance(installation_id, bool)
+                or installation_id <= 0
+            ):
+                raise HTTPException(
+                    status_code=400,
+                    detail="Invalid installation ID",
+                )
+
+            try:
+                recorded = deactivate_installation(
+                    delivery_id=delivery_id,
+                    installation_id=installation_id,
+                )
+
+            except Exception:
+                logger.exception(
+                    "Failed to deactivate installation: %s",
+                    delivery_id,
+                )
+                raise HTTPException(
+                    status_code=500,
+                    detail="Unable to deactivate installation",
+                )
+
+            if not recorded:
+                return {
+                    "message": "Duplicate delivery or installation not found",
+                }
+
+            return {
+                "message": "Installation deactivated",
+            }
 
         if action != "created":
             return {

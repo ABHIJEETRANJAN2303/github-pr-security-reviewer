@@ -1,5 +1,5 @@
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 
 from app.database import SessionLocal
@@ -272,6 +272,44 @@ def sync_installation_repositories(
 
                 if repo is not None:
                     repo.is_active = False
+
+            delivery.status = "processed"
+
+        return True
+
+    except IntegrityError:
+        return False
+def deactivate_installation(
+    delivery_id: str,
+    installation_id: int,
+) -> bool:
+    try:
+        with SessionLocal.begin() as db:
+            installation = db.scalar(
+                select(Installation).where(
+                    Installation.github_installation_id
+                    == installation_id
+                )
+            )
+
+            if installation is None:
+                return False
+
+            delivery = WebhookDelivery(
+                delivery_id=delivery_id,
+                event_type="installation",
+                status="received",
+            )
+            db.add(delivery)
+            db.flush()
+
+            db.execute(
+                update(Repository)
+                .where(
+                    Repository.installation_id == installation.id
+                )
+                .values(is_active=False)
+            )
 
             delivery.status = "processed"
 
