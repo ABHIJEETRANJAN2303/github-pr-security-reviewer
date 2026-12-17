@@ -684,6 +684,7 @@ def logout(request: Request):
 # GitHub webhook endpoint
 
 
+
 @app.post("/webhooks/github")
 async def github_webhook(request: Request):
     payload_body = await request.body()
@@ -764,6 +765,47 @@ async def github_webhook(request: Request):
         account = installation_data.get("account")
         sender_id = sender.get("id")
 
+        # Extract repositories selected during installation.
+        repositories = payload.get("repositories", [])
+
+        if not isinstance(repositories, list):
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid installation repositories",
+            )
+
+        validated_repositories = []
+
+        for repo in repositories:
+            if not isinstance(repo, dict):
+                raise HTTPException(
+                    status_code=400,
+                    detail="Invalid repository entry",
+                )
+
+            repo_id = repo.get("id")
+            full_name = repo.get("full_name")
+            is_private = repo.get("private")
+
+            if (
+                not isinstance(repo_id, int)
+                or isinstance(repo_id, bool)
+                or repo_id <= 0
+                or not isinstance(full_name, str)
+                or not full_name.strip()
+                or not isinstance(is_private, bool)
+            ):
+                raise HTTPException(
+                    status_code=400,
+                    detail="Invalid repository details",
+                )
+
+            validated_repositories.append({
+                "id": repo_id,
+                "full_name": full_name,
+                "private": is_private,
+            })
+
         if (
             not isinstance(installation_id, int)
             or isinstance(installation_id, bool)
@@ -811,7 +853,9 @@ async def github_webhook(request: Request):
                 account_login=account_login,
                 account_type=account_type,
                 installed_by_github_id=sender_id,
+                repositories=validated_repositories,
             )
+
         except Exception:
             logger.exception(
                 "Failed to persist installation webhook: %s",
@@ -830,7 +874,6 @@ async def github_webhook(request: Request):
     # --------------------------------------------------
     # 2. INSTALLATION REPOSITORIES ADDED / REMOVED
     # --------------------------------------------------
-
 
     if event_type == "installation_repositories":
         action = payload.get("action")
@@ -973,6 +1016,7 @@ async def github_webhook(request: Request):
                 sender_id=sender_id,
                 sender_login=sender_login,
             )
+
         except Exception:
             logger.exception(
                 "Failed to synchronize installation repositories: %s",
@@ -991,7 +1035,6 @@ async def github_webhook(request: Request):
         return {
             "message": "Installation repositories synchronized",
         }
-
 
     # --------------------------------------------------
     # 3. IGNORE OTHER EVENT TYPES

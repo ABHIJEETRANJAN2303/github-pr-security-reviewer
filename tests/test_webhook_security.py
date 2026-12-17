@@ -97,6 +97,7 @@ def test_invalid_signature_rejected_before_json_parsing(monkeypatch):
     assert response.status_code == 401
 
 
+
 def test_installation_created_is_recorded(monkeypatch):
     secret = "test-webhook-secret"
     recorded = {}
@@ -121,6 +122,14 @@ def test_installation_created_is_recorded(monkeypatch):
                 "type": "User",
             },
         },
+        "repositories": [
+            {
+                "id": 100,
+                "name": "repo",
+                "full_name": "test-user/repo",
+                "private": False,
+            }
+        ],
         "sender": {
             "id": 67890,
         },
@@ -140,8 +149,18 @@ def test_installation_created_is_recorded(monkeypatch):
 
     assert response.status_code == 200
     assert response.json()["message"] == "Installation recorded"
+
     assert recorded["installation_id"] == 12345
     assert recorded["installed_by_github_id"] == 67890
+
+    assert recorded["repositories"] == [
+        {
+            "id": 100,
+            "full_name": "test-user/repo",
+            "private": False,
+        }
+    ]
+
 
 
 def test_duplicate_installation_delivery_is_ignored(monkeypatch):
