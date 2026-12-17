@@ -439,18 +439,30 @@ async function initializeDashboard() {
 }
 
 // Logout.
+
+// Logout.
 elements.logout.addEventListener("click", async () => {
+    elements.logout.disabled = true;
+
     try {
-        await apiRequest(API.logout, {
+        const response = await fetch(API.logout, {
             method: "POST",
+            credentials: "same-origin",
+            cache: "no-store",
         });
 
-        window.location.href = "/auth/login";
+        if (!response.ok) {
+            throw new Error("Logout failed");
+        }
+
+        window.location.replace("/logged-out");
 
     } catch (error) {
+        elements.logout.disabled = false;
         showError("Unable to sign out. Please try again.");
     }
 });
+
 
 // Retry loading.
 elements.retry.addEventListener("click", initializeDashboard);
