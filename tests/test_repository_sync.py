@@ -317,3 +317,37 @@ def test_installation_links_existing_user(monkeypatch):
     assert installation.github_installation_id == 67890
     assert installation.installed_by_github_id == 12345
     assert installation.user_id == user.id
+def test_existing_installation_owner_is_not_overwritten(monkeypatch):
+    existing_installation = Installation(
+        id=1,
+        github_installation_id=67890,
+        account_login="test-user",
+        account_type="User",
+        installed_by_github_id=11111,
+        user_id=10,
+    )
+
+    different_user = User(
+        id=20,
+        github_id=22222,
+        github_login="another-user",
+        name="Another User",
+    )
+
+    fake_db = FakeDB(
+        query_results=[different_user, existing_installation]
+    )
+    setup_fake_db(monkeypatch, fake_db)
+
+    result = webhook_service.record_installation(
+        delivery_id="installation-owner-protection-001",
+        event_type="installation",
+        installation_id=67890,
+        account_login="test-user",
+        account_type="User",
+        installed_by_github_id=22222,
+        repositories=[],
+    )
+
+    assert result is True
+    assert existing_installation.user_id == 10

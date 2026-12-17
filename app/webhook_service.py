@@ -146,7 +146,7 @@ def record_installation(
                 installation.account_type = account_type
                 installation.installed_by_github_id = installed_by_github_id
 
-                if user is not None:
+                if user is not None and installation.user_id is None:
                     installation.user_id = user.id
 
             for repo_data in repositories:
