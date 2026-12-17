@@ -98,6 +98,7 @@ def enqueue_pull_request_scan(
     except IntegrityError:
         return False
 
+
 def record_installation(
     delivery_id: str,
     event_type: str,
@@ -105,6 +106,7 @@ def record_installation(
     account_login: str,
     account_type: str,
     installed_by_github_id: int,
+    repositories: list[dict],
 ) -> bool:
     try:
         with SessionLocal.begin() as db:
@@ -138,6 +140,7 @@ def record_installation(
                     user_id=user.id if user else None,
                 )
                 db.add(installation)
+                db.flush()
             else:
                 installation.account_login = account_login
                 installation.account_type = account_type
@@ -146,12 +149,35 @@ def record_installation(
                 if user is not None:
                     installation.user_id = user.id
 
+            for repo_data in repositories:
+                repo = db.scalar(
+                    select(Repository).where(
+                        Repository.installation_id == installation.id,
+                        Repository.github_repo_id == repo_data["id"],
+                    )
+                )
+
+                if repo is None:
+                    repo = Repository(
+                        installation_id=installation.id,
+                        github_repo_id=repo_data["id"],
+                        full_name=repo_data["full_name"],
+                        is_private=repo_data["private"],
+                        is_active=True,
+                    )
+                    db.add(repo)
+                else:
+                    repo.full_name = repo_data["full_name"]
+                    repo.is_private = repo_data["private"]
+                    repo.is_active = True
+
             delivery.status = "processed"
 
         return True
 
     except IntegrityError:
         return False
+
 
 
 

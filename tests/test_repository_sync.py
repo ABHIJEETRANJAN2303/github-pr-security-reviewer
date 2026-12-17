@@ -49,44 +49,51 @@ def setup_fake_db(monkeypatch, fake_db):
     )
 
 
-def test_add_new_repository(monkeypatch):
-    installation = Installation(
-        id=1,
-        github_installation_id=12345,
-        account_login="test-user",
-        account_type="User",
-    )
 
-    fake_db = FakeDB(query_results=[installation, None])
+def test_add_new_repository(monkeypatch):
+    # record_installation() queries in this order:
+    # 1. User
+    # 2. Installation
+    # 3. Existing repository
+
+    fake_db = FakeDB(query_results=[None, None, None])
     setup_fake_db(monkeypatch, fake_db)
 
-    result = webhook_service.sync_installation_repositories(
-        delivery_id="delivery-add-001",
-        installation_id=12345,
-        added_repositories=[
+    result = webhook_service.record_installation(
+        delivery_id="installation-repository-001",
+        event_type="installation",
+        installation_id=67890,
+        account_login="test-user",
+        account_type="User",
+        installed_by_github_id=12345,
+        repositories=[
             {
                 "id": 100,
                 "full_name": "test-user/repo",
                 "private": False,
             }
         ],
-        removed_repositories=[],
-        account_login="test-user",
-        account_type="User",
-        sender_id=12345,
-        sender_login="test-user",
     )
 
     assert result is True
+
+    installation = next(
+        obj for obj in fake_db.added_objects
+        if isinstance(obj, Installation)
+    )
 
     repository = next(
         obj for obj in fake_db.added_objects
         if isinstance(obj, Repository)
     )
 
+    assert installation.github_installation_id == 67890
+    assert repository.installation_id == installation.id
     assert repository.github_repo_id == 100
     assert repository.full_name == "test-user/repo"
+    assert repository.is_private is False
     assert repository.is_active is True
+
 
 
 def test_reactivate_existing_repository(monkeypatch):
@@ -297,6 +304,7 @@ def test_installation_links_existing_user(monkeypatch):
         account_login="test-user",
         account_type="User",
         installed_by_github_id=12345,
+        repositories=[],
     )
 
     assert result is True
